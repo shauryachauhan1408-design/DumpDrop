@@ -1,5 +1,10 @@
-import { Button } from "@/components/ui/button";
+"use client";
+import { ModeToggle } from "@/components/mode-toggle";
 
 export default function Home() {
-  return (<div><Button>Submit</Button></div>)
+  return (
+    <div>
+      <ModeToggle />
+    </div>
+  );
 }
