@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 export default function Home() {
-  return null
+  return (<div><Button>Submit</Button></div>)
 }
