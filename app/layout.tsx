@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { DitherGradientShader } from "@/components/ui/dither-gradient-shader";
 import { cn } from "@/lib/utils";
 
 const oxanium = localFont({
@@ -28,7 +30,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
+          <div className="fixed inset-0 -z-10 pointer-events-none">
+            <DitherGradientShader
+              className="h-full w-full"
+              levels={5}
+              pixelSize={1}
+            />
+          </div>
           {children}
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>
