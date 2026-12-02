@@ -34,6 +34,7 @@ export default function Home() {
         { appId: TRYSTERO_APP_ID, password: password?.trim() },
         roomId,
       );
+      room.onError((err) => toast.error(err.message));
       const fileSharing = room.makeAction("file-sharing");
 
       setDownloadUrl(`${window.location.href}rooms/${roomId}`);

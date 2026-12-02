@@ -1,6 +1,7 @@
 "use client";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { joinRoom, type Room } from "trystero";
 import { File } from "@/components/file";
 import { ProgressBar } from "@/components/progress-bar";
@@ -24,6 +25,7 @@ export default function RoomPage() {
       room = null;
     }
     room = joinRoom({ appId: TRYSTERO_APP_ID, password: password }, roomId);
+    room.onError((err) => toast.error(err.message));
     const fileSharing = room.makeAction("file-sharing");
 
     fileSharing.onReceiveProgress((progress) =>
@@ -51,11 +53,8 @@ export default function RoomPage() {
         <Button onClick={handleDownload}>Download</Button>
       </div>
       <ProgressBar value={downloadProgress} />
-      {files.length > 0 ? (
-        files.map((file) => <File file={file} key={file.fileName} />)
-      ) : (
-        <span className="text-black text-center">Room expired!</span>
-      )}
+      {files.length > 0 &&
+        files.map((file) => <File file={file} key={file.fileName} />)}
     </div>
   );
 }
