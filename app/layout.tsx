@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "sonner";
-import { ThemeProvider } from "@/components/theme-provider";
 import { DitherGradientShader } from "@/components/ui/dither-gradient-shader";
 import { cn } from "@/lib/utils";
 
@@ -24,22 +23,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <div className="fixed inset-0 -z-10 pointer-events-none">
-            <DitherGradientShader
-              className="h-full w-full"
-              levels={5}
-              pixelSize={1}
-            />
-          </div>
-          {children}
-          <Toaster />
-        </ThemeProvider>
+        <div className="fixed inset-0 -z-10 pointer-events-none">
+          <DitherGradientShader
+            className="h-full w-full"
+            levels={5}
+            pixelSize={1}
+          />
+        </div>
+        {children}
+        <Toaster />
       </body>
     </html>
   );
