@@ -52,7 +52,7 @@ export default function RoomPage() {
         />
         <Button onClick={handleDownload}>Download</Button>
       </div>
-      <ProgressBar value={downloadProgress} />
+      {downloadProgress > 0 && <ProgressBar value={downloadProgress} />}
       {files.length > 0 &&
         files.map((file) => <File file={file} key={file.fileName} />)}
     </div>
