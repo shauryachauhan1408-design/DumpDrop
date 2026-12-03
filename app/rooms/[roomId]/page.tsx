@@ -1,60 +1,99 @@
 "use client";
+import { ArrowDownIcon } from "@phosphor-icons/react";
+import Image from "next/image";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { joinRoom, type Room } from "trystero";
 import { File } from "@/components/file";
 import { ProgressBar } from "@/components/progress-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TRYSTERO_APP_ID } from "@/constants";
-import type { FileMetadata, RecieveFile } from "@/types";
-
-let room: Room | null = null;
+import { createOrJoinRoom } from "@/lib/room";
+import type { FileMeta, FileMetaWithDownload, User } from "@/types";
 
 export default function RoomPage() {
   const params = useParams();
   const roomId = params.roomId as string;
-  const [files, setFiles] = useState<RecieveFile[]>([]);
+  const [files, setFiles] = useState<FileMetaWithDownload[]>([]);
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [password, setPassword] = useState<string | undefined>(undefined);
+  const [user, setUser] = useState<User | null>(null);
+  const room = useRef<ReturnType<typeof createOrJoinRoom> | null>(null);
 
-  const handleDownload = () => {
-    if (room) {
-      room.leave();
-      room = null;
-    }
-    room = joinRoom({ appId: TRYSTERO_APP_ID, password: password }, roomId);
-    room.onError((err) => toast.error(err.message));
-    const fileSharing = room.makeAction("file-sharing");
+  const handleDownload = async () => {
+    try {
+      await room.current?.leaveRoom();
+      room.current = createOrJoinRoom(roomId, password);
 
-    fileSharing.onReceiveProgress((progress) =>
-      setDownloadProgress(progress * 100),
-    );
-    fileSharing.onMessage((data, { metadata }) => {
-      const fileMetaData = metadata as FileMetadata | undefined;
-      if (!fileMetaData) return;
-      const blob = new Blob([data as BlobPart], {
-        type: fileMetaData.mimeType,
+      room.current.onRoomError((error) => {
+        toast.error(error.message);
       });
-      const downloadUrl = URL.createObjectURL(blob);
-      setFiles((prev) => [...prev, { ...fileMetaData, downloadUrl }]);
-    });
+
+      room.current.onFileDownloadProgress((progress) => {
+        setDownloadProgress(progress * 100);
+      });
+
+      room.current.onUserMessage((data) => {
+        setUser({ ...data });
+      });
+
+      room.current.onFileMessage((data, { metadata }) => {
+        const blob = new Blob([data as BlobPart], {
+          type: (metadata as FileMeta).mime,
+        });
+        setFiles((prev) => [
+          ...prev,
+          { ...(metadata as FileMeta), downloadUrl: URL.createObjectURL(blob) },
+        ]);
+      });
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+        return;
+      }
+      toast.error("Something went wrong!");
+    }
   };
   return (
     <div className="mx-auto min-h-screen justify-center flex w-full max-w-sm flex-col gap-2 py-12">
-      <div className="flex gap-2 w-full max-w-md md:max-w-lg bg-white/35 border-none backdrop-blur-md p-2 rounded-md">
-        <Input
-          id="password-input"
-          type="password"
-          placeholder="Password (Optional)"
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <Button onClick={handleDownload}>Download</Button>
-      </div>
-      {downloadProgress > 0 && <ProgressBar value={downloadProgress} />}
-      {files.length > 0 &&
-        files.map((file) => <File file={file} key={file.fileName} />)}
+      {!downloadProgress ? (
+        <div className="flex bg-white p-2 rounded-md">
+          <Input
+            id="password-input"
+            type="password"
+            placeholder="Password (Optional)"
+            onChange={(e) => setPassword(e.target.value)}
+            className="border-none bg-transparent shadow-none"
+          />
+          <Button onClick={handleDownload}>
+            <ArrowDownIcon /> Download
+          </Button>
+        </div>
+      ) : (
+        <div>
+          <div className="flex justify-center items-center m-4">
+            <Image
+              src={`https://api.dicebear.com/11.x/lorelei/svg?seed=${user?.username}`}
+              alt="Avatar"
+              width={36}
+              height={36}
+              unoptimized
+            />
+            <span>
+              <span className="font-semibold">
+                {user?.username.toUpperCase()}{" "}
+              </span>
+              shared{" "}
+              <span className="font-semibold">{user?.totalSharedFiles} </span>{" "}
+              files
+            </span>
+          </div>
+          <ProgressBar value={downloadProgress} />
+          {files.map((file) => (
+            <File file={file} key={file.filename} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,8 +1,7 @@
 "use client";
-import { CopyIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { joinRoom, type Room } from "trystero";
+import type { ActionError } from "trystero";
 import {
   Dropzone,
   DropzoneContent,
@@ -10,72 +9,67 @@ import {
 } from "@/components/dropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  MAX_FILE_SIZE,
-  REACT_DROPZONE_ACCEPT,
-  TRYSTERO_APP_ID,
-} from "@/constants";
-import { createRoomId } from "@/lib/room";
+import { User } from "@/components/user";
+import { MAX_FILE_SIZE, REACT_DROPZONE_ACCEPT } from "@/constants";
+import { createOrJoinRoom } from "@/lib/room";
+import { getUserName } from "@/lib/usernames";
 
-let room: Room | null = null;
 export default function Home() {
   const [files, setFiles] = useState<File[]>([]);
-  const [downloadUrl, setDownloadUrl] = useState("");
   const [password, setPassword] = useState<string | undefined>(undefined);
+  const [username, setUserName] = useState("");
+  const room = useRef<ReturnType<typeof createOrJoinRoom> | null>(null);
+
+  useEffect(() => {
+    const savedUsername = sessionStorage.getItem("username");
+    if (savedUsername) {
+      setUserName(savedUsername);
+    } else {
+      const newUsername = getUserName();
+      sessionStorage.setItem("username", newUsername);
+      setUserName(newUsername);
+    }
+  }, []);
 
   const handleShare = async () => {
-    if (room) {
-      room.leave();
-      room = null;
-    }
     try {
-      const roomId = createRoomId();
-      room = joinRoom(
-        { appId: TRYSTERO_APP_ID, password: password?.trim() },
-        roomId,
-      );
-      room.onError((err) => toast.error(err.message));
-      const fileSharing = room.makeAction("file-sharing");
+      await room.current?.leaveRoom();
+      const roomId = crypto.randomUUID();
+      room.current = createOrJoinRoom(roomId, password);
 
-      setDownloadUrl(`${window.location.href}rooms/${roomId}`);
+      navigator.clipboard
+        .writeText(`${window.location.href}rooms/${room.current.roomId}`)
+        .then(() => toast.success("DumpDrop URL copied!"));
 
-      if (typeof navigator !== "undefined" && navigator.share) {
-        navigator.share({
-          title: "Share DumpDrop URL",
-          url: `${window.location.href}rooms/${roomId}`,
-        });
-        setDownloadUrl("");
-      }
+      room.current.onRoomError((error) => {
+        toast.error(error.message);
+      });
 
-      room.onUserJoin(async () => {
-        await Promise.all(
-          files.map((file) => {
-            return fileSharing.send(file, {
-              metadata: {
-                fileName: file.name,
-                fileSize: file.size,
-                mimeType: file.type,
-              },
-            });
-          }),
-        );
+      room.current.onRoomUserJoin(async ({ userId }) => {
+        try {
+          await room.current?.sendUser({
+            username: username,
+            totalSharedFiles: files.length,
+          });
+          await room.current?.sendFiles(files, userId);
+        } catch (error) {
+          const actionErr = error as ActionError;
+          toast.error(actionErr.message);
+        }
       });
     } catch (error) {
-      console.error(error);
-      toast.error("Something went wrong");
+      if (error instanceof Error) {
+        toast.error(error.message);
+        return;
+      }
+      toast.error("Something went wrong!");
     }
   };
 
   const handleDropZoneError = (err: Error) => {
     toast.error(err.message);
   };
-  const handleCopy = () => {
-    if (!downloadUrl) return;
 
-    navigator.clipboard.writeText(downloadUrl);
-
-    return toast.success("DumpDrop URL copied");
-  };
   return (
     <div className="min-h-screen flex flex-col gap-2 justify-center items-center">
       <h1 className="lined-display text-balance  text-4xl leading-[1.05] tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
@@ -84,6 +78,7 @@ export default function Home() {
       <h1 className="lined-display text-balance text-4xl leading-[1.05] tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
         We'll take it from here.
       </h1>
+      <User username={username} />
       <Dropzone
         accept={REACT_DROPZONE_ACCEPT}
         className="w-full max-w-md md:max-w-lg bg-white/35 border-none backdrop-blur-md"
@@ -105,14 +100,6 @@ export default function Home() {
             onChange={(e) => setPassword(e.target.value)}
           />
           <Button onClick={handleShare}>Share</Button>
-        </div>
-      )}
-      {downloadUrl && (
-        <div className="flex gap-2 w-full max-w-md md:max-w-lg bg-white/35 border-none backdrop-blur-md p-2 rounded-md">
-          <Button variant="ghost" className="flex-1" onClick={handleCopy}>
-            <CopyIcon />
-            Copy DumpDrop URL
-          </Button>
         </div>
       )}
     </div>

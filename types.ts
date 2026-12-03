@@ -1,9 +1,14 @@
-export interface FileMetadata {
-  fileName: string;
-  fileSize: number;
-  mimeType: string;
-}
+export type User = {
+  username: string;
+  totalSharedFiles: number;
+};
 
-export interface RecieveFile extends FileMetadata {
+export type FileMeta = {
+  filename: string;
+  mime: string;
+  size: number;
+};
+
+export type FileMetaWithDownload = FileMeta & {
   downloadUrl: string;
-}
+};
