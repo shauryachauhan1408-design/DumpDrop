@@ -35,18 +35,17 @@ export default function Home() {
     try {
       await room.current?.leaveRoom();
       const roomId = crypto.randomUUID();
-      room.current = createOrJoinRoom(roomId, password);
+      room.current = createOrJoinRoom(roomId);
 
       navigator.clipboard
         .writeText(`${window.location.href}rooms/${room.current.roomId}`)
         .then(() => toast.success("DumpDrop URL copied!"));
 
-      room.current.onRoomError((error) => {
-        toast.error(error.message);
-      });
-
       room.current.onRoomUserJoin(async ({ userId }) => {
         try {
+          if (password?.trim()) {
+            await room.current?.sendHash(password.trim(), userId);
+          }
           await room.current?.sendUser({
             username: username,
             totalSharedFiles: files.length,

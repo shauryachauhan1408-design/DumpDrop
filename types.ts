@@ -9,6 +9,10 @@ export type FileMeta = {
   size: number;
 };
 
+export type Hash = {
+  hash: string;
+};
+
 export type FileMetaWithDownload = FileMeta & {
   downloadUrl: string;
 };

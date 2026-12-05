@@ -7,6 +7,7 @@ export const TRYSTERO_IDENTITY = "local";
 export const TRYSTERO_ACTION_NAMESPACE = {
   file: "file",
   user: "user",
+  auth: "auth",
 };
 
 export const MAX_FILE_SIZE = 25 * 1024 * 1024;

@@ -8,6 +8,7 @@ import { File } from "@/components/file";
 import { ProgressBar } from "@/components/progress-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { hashPassword } from "@/lib/password";
 import { createOrJoinRoom } from "@/lib/room";
 import type { FileMeta, FileMetaWithDownload, User } from "@/types";
 
@@ -23,14 +24,25 @@ export default function RoomPage() {
   const handleDownload = async () => {
     try {
       await room.current?.leaveRoom();
-      room.current = createOrJoinRoom(roomId, password);
-
-      room.current.onRoomError((error) => {
-        toast.error(error.message);
-      });
+      room.current = createOrJoinRoom(roomId);
 
       room.current.onFileDownloadProgress((progress) => {
         setDownloadProgress(progress * 100);
+      });
+
+      room.current.onHashMessage(async (data) => {
+        if (!password) {
+          await room.current?.leaveRoom();
+          toast.error("Password is required for this share.");
+          return;
+        }
+        const hashed = await hashPassword(password);
+        if (data.hash !== hashed) {
+          await room.current?.leaveRoom();
+          toast.error("Password is wrong. Try again");
+          return;
+        }
+        toast.success("Password is correct.");
       });
 
       room.current.onUserMessage((data) => {
