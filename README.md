@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DumpDrop
 
-## Getting Started
+## For reviewer
+- No account creation or credentials required to test
+- You need 2 devices or two browsers or incognito mode for testing
+- Max size for each file is capped to 25 mb and total size (all files combined) is 100mb (recommended, not capped)
 
-First, run the development server:
+![App Screenshot](./screenshots/home.png)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Overview and Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+You can share files (each under 25mb, total upto 100mb recommended) with friends easily by drag and dropping the files on homepage and hitting share.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Hitting share generates a unique dumpdrop url that you can share with your friend.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+You can also password protect your files before sharing. Just remember you'll have to share dumpdrop ulr as well as password with your friend.
 
-## Learn More
+Both of you and your friend need to be online at the same time during the transfer of files.
 
-To learn more about Next.js, take a look at the following resources:
+Each time you open the app, you get a new user alias and the files you share will be under that alias. The reciever can see your alias name and total number of files you shared on the reciever side.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How I made it
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Early idea was to built it using shadcn primitive components. The final result looked flat and not so interesting. The major problem of such a kind of app is the UI. You want to keep it simple for the users to use it and at the same time make it interesting enough so that users come back next time.
 
-## Deploy on Vercel
+I decided to use an animated shader as background that instantly made the same old flat design alive.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+But there was still something missing, it was still very boring. So I introduced random temporary users. Each time you open the app, you'll get a random user and the number of files you shared when they open your shared url and hit download.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+I decided to keep funny avatars with funny names for temporary users to make it more entertaining.
+
+I used [trystero](https://trystero.dev/) for handling connections and file transfers. I learnt about it and webrtc using ai. I also learnt some webrtc networking concepts when i started facing networking bugs during development.
+
+## Local Project Setup
+- Clone the repository in your local filesystem
+- Change current working directory into cloned directory
+- Run `pnpm i` to install dependencies
+- Run `pnpm build` to build the project
+- Run `pnpm start` to start the project at http://localhost:3000
+
+## Tech Stack
+- Nextjs 16
+- React 19
+- Typescript
+- Tailwindcss 4
+- Trystero
+- Shadcn 4
+
+## Customisations
+- **MAX_FILE_SIZE** (default 25mb) : Max file size limit for each file (in bytes)
+-  **REACT_DROPZONE_ACCEPT** (default *) : Limit accepted file types e.g. pdf, jpeg, png, etc.
+- **TRYSTERO_MAX_USERS** (default 2): Maximum allowed users in a room at single point of time
+- **TRYSTERO_IDENTITY** (default "local"): Switch it to "none" for local testing. Each tab gets new unique trystero user.
+- **TRYSTERO_APP_ID** : Globally unique app identifier for trystero
+
+## AI Help
+- Understand [trystero](https://trystero.dev/docs/) room creation, actions, message sharing, error handling, multi file sharing in parallel, password based rooms using latest documentation with ai
+- Found components - [dropzone](https://www.shadcnblocks.com/component/dropzone/dropzone-images-1), [Dither Shader Background](https://www.shadcn.io/shaders/dither-gradient-shader)
+- Found libraries - [Joyful](https://npmx.dev/package/joyful) for usernames, [Dicebear](https://www.dicebear.com/) for avatars
+- Recall useRef react hook syntax and usecase for stroring room so that it does not change evertime on re renders
+- Position dither shader background in nextjs root layout
+
+
+## UI Screenshots
+- Home
+- ![Home](./screenshots/home.png)
+
+- Room Page
+- ![Room](./screenshots/room.png)
+
+- Shared Files
+- ![Shared Files](./screenshots/shared-files.png)
