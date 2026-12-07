@@ -65,11 +65,11 @@ I used [trystero](https://trystero.dev/) for handling connections and file trans
 
 
 ## UI Screenshots
-- Home
-- ![Home](./screenshots/home.png)
+### Home
+![Home](./screenshots/home.png)
 
-- Room Page
-- ![Room](./screenshots/room.png)
+### Room Page
+![Room](./screenshots/room.png)
 
-- Shared Files
-- ![Shared Files](./screenshots/shared-files.png)
+### Shared Files
+![Shared Files](./screenshots/shared-files.png)
