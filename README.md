@@ -1,5 +1,8 @@
 # DumpDrop
 
+## Description
+I built a low-key webapp to share files in real time without storing them on servers with a beautiful background and fun avatar+usernames. And it doesn't require account creation.
+
 ## For reviewer
 - No account creation or credentials required to test
 - You need 2 devices or two browsers or incognito mode for testing
