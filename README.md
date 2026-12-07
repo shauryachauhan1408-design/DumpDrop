@@ -1,11 +1,11 @@
 # DumpDrop
 
 ## Description
-I built a low-key webapp to share files in real time without storing them on servers with a beautiful background and fun avatar+usernames. And it doesn't require account creation.
+This is a simple webapp to share files with people in real time without storing them on servers. It has a beautiful background and fun avatar & usernames. And it doesn't require any account creation.
 
 ## For reviewer
 - No account creation or credentials required to test
-- You need 2 devices or two browsers or incognito mode for testing
+- You need 2 devices or two browsers or incognito mode for testing **and both profiles should be online at the time of transferring files**
 - Max size for each file is capped to 25 mb and total size (all files combined) is 100mb (recommended, not capped)
 
 ![App Screenshot](./screenshots/home.png)
@@ -18,7 +18,7 @@ Hitting share generates a unique dumpdrop url that you can share with your frien
 
 You can also password protect your files before sharing. Just remember you'll have to share dumpdrop ulr as well as password with your friend.
 
-Both of you and your friend need to be online at the same time during the transfer of files.
+**Both of you and your friend need to be online at the same time during the transfer of files.**
 
 Each time you open the app, you get a new user alias and the files you share will be under that alias. The reciever can see your alias name and total number of files you shared on the reciever side.
 
