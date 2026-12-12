@@ -6,6 +6,7 @@ This is a simple webapp to share files with people in real time without storing 
 ## For reviewer
 - No account creation or credentials required to test
 - You need 2 devices or two browsers or incognito mode for testing **and both profiles should be online at the time of transferring files**
+- You can add multiple files at once but not one by one. One by one replaces the file.
 - Max size for each file is capped to 25 mb and total size (all files combined) is 100mb (recommended, not capped)
 
 ![App Screenshot](./screenshots/home.png)
